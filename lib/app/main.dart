@@ -6,12 +6,7 @@ import 'app.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  // Set orientation
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-
-  // Setup Service Locator (GetIt)
   setupServiceLocator();
-
   runApp(const LetmegrabApp());
 }

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../widgets/assignment_card_widget.dart';
+import '../widgets/custom_app_bar_widget.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});
@@ -21,7 +22,7 @@ class HomePage extends StatelessWidget {
       (
         title: AppStrings.assignment2Title,
         subtitle: AppStrings.assignment2Subtitle,
-        routeName: 'animationTask',
+        routeName: 'dartTask',
       ),
       (
         title: AppStrings.assignment3Title,
@@ -32,11 +33,9 @@ class HomePage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(AppStrings.homeTitle, style: TextStyle(fontSize: 16.sp)),
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
+      appBar: const CustomAppBarWidget(
+        title: AppStrings.homeTitle,
+        showBackButton: false,
       ),
       body: ListView.separated(
         padding: EdgeInsets.all(16.r),
