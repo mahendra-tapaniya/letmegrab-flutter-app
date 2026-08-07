@@ -106,7 +106,7 @@ class _DartTaskViewState extends State<_DartTaskView> {
                           },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
+                            foregroundColor: AppColors.cardBackground,
                             minimumSize: Size(double.infinity, 48.h),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12.r),

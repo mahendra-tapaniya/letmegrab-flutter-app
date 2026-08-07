@@ -18,4 +18,11 @@ abstract class AppColors {
   static const Color onboardingRedDark = Color(0xFF5C1512);
   static const Color onboardingOrange = Color(0xFFD97A1E);
   static const Color onboardingOrangeDark = Color(0xFF4A2B0A);
+  static const Color statusTodoBg = Color(0xFFE2E8F0);
+  static const Color statusTodoText = Color(0xFF475569);
+  static const Color statusInProgressBg = Color(0xFFFEF3C7);
+  static const Color statusInProgressText = Color(0xFFD97706);
+  static const Color statusDoneBg = Color(0xFFDCFCE7);
+  static const Color statusDoneText = Color(0xFF16A34A);
+  static const Color deleteRed = Color(0xFFEF4444);
 }

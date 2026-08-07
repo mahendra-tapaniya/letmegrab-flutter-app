@@ -12,11 +12,30 @@ abstract class AppStrings {
   static const String resetAnimation = 'Reset Animation';
   static const String animationScreenTitle = 'Animation Replicas';
   static const String skip = 'SKIP';
-
   static const String dartTaskTitle = 'Dart Manual Sort Task';
   static const String inputLabel = 'Input List (Comma Separated)';
   static const String executeButton = 'Remove Duplicates & Sort';
   static const String rawInputHeading = 'Original Input:';
   static const String processedOutputHeading = 'Final Result:';
   static const String defaultInputValue = '9, 7, 6, 5, 9, 3, 4, 4, 2';
+  static const String todoListTitle = 'My TODO List';
+  static const String todoDetailsTitle = 'TODO Details';
+  static const String addTodoTitle = 'Add New TODO';
+  static const String editTodoTitle = 'Edit TODO';
+  static const String searchPlaceholder = 'Search todo by title';
+  static const String titleFieldLabel = 'Title';
+  static const String descFieldLabel = 'Description';
+  static const String minutesLabel = 'Minutes (0 - 5)';
+  static const String secondsLabel = 'Seconds (0 - 59)';
+  static const String saveButton = 'Save TODO';
+  static const String cancelButton = 'Cancel';
+  static const String deleteButton = 'Delete';
+  static const String editButton = 'Edit';
+  static const String emptyTodoList = 'No Data Found.\nTap + to create one!';
+  static const String statusTodo = 'TODO';
+  static const String statusInProgress = 'In-Progress';
+  static const String statusDone = 'Done';
+  static const String maxTimeWarning =
+      'Timer duration cannot exceed 5 minutes (300s).';
+  static const String fieldRequired = 'This field is required';
 }

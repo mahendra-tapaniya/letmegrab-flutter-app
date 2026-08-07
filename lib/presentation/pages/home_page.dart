@@ -27,7 +27,7 @@ class HomePage extends StatelessWidget {
       (
         title: AppStrings.assignment3Title,
         subtitle: AppStrings.assignment3Subtitle,
-        routeName: 'animationTask',
+        routeName: 'todoList',
       ),
     ];
 

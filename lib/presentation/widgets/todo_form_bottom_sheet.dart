@@ -1,0 +1,236 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_strings.dart';
+import '../../core/utils/toast_utils.dart';
+import '../../domain/entities/todo_entity.dart';
+import '../state/todo_provider.dart';
+
+class TodoFormBottomSheet extends StatefulWidget {
+  final TodoEntity? todoData;
+
+  const TodoFormBottomSheet({super.key, this.todoData});
+
+  static void show(
+    BuildContext context, {
+    TodoEntity? todoData,
+    required TodoProvider todoProvider,
+  }) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ChangeNotifierProvider.value(
+        value: todoProvider,
+        child: TodoFormBottomSheet(todoData: todoData),
+      ),
+    );
+  }
+
+  @override
+  State<TodoFormBottomSheet> createState() => _TodoFormBottomSheetState();
+}
+
+class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
+  final _formKey = GlobalKey<FormState>();
+  late TextEditingController _titleController;
+  late TextEditingController _descController;
+  late TextEditingController _minutesController;
+  late TextEditingController _secondsController;
+
+  @override
+  void initState() {
+    super.initState();
+    final TodoEntity? editData = widget.todoData;
+    _titleController = TextEditingController(text: editData?.title ?? '');
+    _descController = TextEditingController(text: editData?.description ?? '');
+
+    final initialSeconds = editData?.targetDurationSeconds ?? 60;
+    _minutesController = TextEditingController(
+      text: (initialSeconds ~/ 60).toString(),
+    );
+    _secondsController = TextEditingController(
+      text: (initialSeconds % 60).toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _descController.dispose();
+    _minutesController.dispose();
+    _secondsController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _submit() async {
+    final title = _titleController.text.trim();
+    if (title.isEmpty) {
+      showCustomToast('Please enter a TODO title', isError: true);
+      return;
+    }
+
+    final mins = int.tryParse(_minutesController.text.trim()) ?? 0;
+    final secs = int.tryParse(_secondsController.text.trim()) ?? 0;
+    int totalDuration = (mins * 60) + secs;
+
+    if (totalDuration <= 0) {
+      showCustomToast(
+        'Please enter a valid time (at least 1 second)',
+        isError: true,
+      );
+      return;
+    }
+
+    if (totalDuration > 300) {
+      totalDuration = 300; // Cap max 5 mins (300s)
+      showCustomToast('Duration capped at maximum 5 minutes (300s)');
+    }
+
+    final newTodo = TodoEntity(
+      id:
+          widget.todoData?.id ??
+          DateTime.now().millisecondsSinceEpoch.toString(),
+      title: title,
+      description: _descController.text.trim(),
+      targetDurationSeconds: totalDuration,
+      elapsedSeconds: widget.todoData?.elapsedSeconds ?? 0,
+      status: widget.todoData?.status ?? TodoStatus.todo,
+      isRunning: widget.todoData?.isRunning ?? false,
+    );
+
+    final provider = context.read<TodoProvider>();
+    await provider.addOrUpdateTodo(newTodo);
+
+    if (mounted) {
+      showCustomToast(
+        widget.todoData != null
+            ? 'TODO updated successfully!'
+            : 'TODO added successfully!',
+      );
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isEditing = widget.todoData != null;
+
+    return Container(
+      padding: EdgeInsets.only(
+        top: 20.r,
+        left: 20.r,
+        right: 20.r,
+        bottom: MediaQuery.of(context).viewInsets.bottom + 20.r,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.cardBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      child: Form(
+        key: _formKey,
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                isEditing ? AppStrings.editTodoTitle : AppStrings.addTodoTitle,
+                style: TextStyle(
+                  fontSize: 18.sp,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              SizedBox(height: 16.h),
+              TextFormField(
+                controller: _titleController,
+                decoration: InputDecoration(
+                  labelText: AppStrings.titleFieldLabel,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12.h),
+              TextFormField(
+                controller: _descController,
+                maxLines: 3,
+                decoration: InputDecoration(
+                  labelText: AppStrings.descFieldLabel,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+              ),
+              SizedBox(height: 12.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextFormField(
+                      controller: _minutesController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: AppStrings.minutesLabel,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: TextFormField(
+                      controller: _secondsController,
+                      keyboardType: TextInputType.number,
+                      decoration: InputDecoration(
+                        labelText: AppStrings.secondsLabel,
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 20.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: Size(double.infinity, 48.h),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: const Text(AppStrings.cancelButton),
+                    ),
+                  ),
+                  SizedBox(width: 12.w),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: _submit,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: Colors.white,
+                        minimumSize: Size(double.infinity, 48.h),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                      ),
+                      child: const Text(AppStrings.saveButton),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

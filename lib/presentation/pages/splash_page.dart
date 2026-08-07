@@ -68,8 +68,8 @@ class _SplashPageState extends State<SplashPage>
                 Container(
                   width: 100.w,
                   height: 100.h,
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: AppColors.cardBackground,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -82,7 +82,7 @@ class _SplashPageState extends State<SplashPage>
                 Text(
                   AppStrings.appTitle,
                   style: TextStyle(
-                    color: Colors.white,
+                    color: AppColors.cardBackground,
                     fontSize: 28.sp,
                     fontWeight: FontWeight.bold,
                   ),

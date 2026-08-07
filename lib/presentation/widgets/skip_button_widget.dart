@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 
 class SkipButtonWidget extends StatelessWidget {
@@ -15,13 +16,13 @@ class SkipButtonWidget extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 10.h),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.18),
+          color: AppColors.cardBackground.withValues(alpha: 0.18),
           borderRadius: BorderRadius.circular(24.r),
         ),
         child: Text(
           AppStrings.skip,
           style: TextStyle(
-            color: Colors.white,
+            color: AppColors.cardBackground,
             fontSize: 13.sp,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,

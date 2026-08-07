@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../../core/constants/app_colors.dart';
 import '../../core/models/onboarding_slide.dart';
 import '../state/slide_timeline.dart';
 import 'skip_button_widget.dart';
@@ -28,14 +29,14 @@ class OnboardingSlideWidget extends StatelessWidget {
   );
 
   TextStyle get _answerTitleStyle => TextStyle(
-    color: Colors.white,
+    color: AppColors.cardBackground,
     fontSize: 40.sp,
     fontWeight: FontWeight.w800,
     height: 0,
   );
 
   TextStyle get _answerBodyStyle => TextStyle(
-    color: Colors.white,
+    color: AppColors.cardBackground,
     fontSize: 28.sp,
     fontWeight: FontWeight.w700,
     height: 0,
@@ -76,7 +77,7 @@ class OnboardingSlideWidget extends StatelessWidget {
                           slide.question,
                           style: _questionStyle(
                             Color.lerp(
-                              Colors.white,
+                              AppColors.cardBackground,
                               slide.questionColor,
                               answer,
                             )!,

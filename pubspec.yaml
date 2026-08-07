@@ -50,6 +50,12 @@ dependencies:
   # Carousel slider package for creating content carousels
   carousel_slider: ^5.1.2
 
+  # Store sensitive data securely
+  flutter_secure_storage: ^10.3.1
+
+  # Display lightweight toast messages to the user
+  fluttertoast: ^10.0.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

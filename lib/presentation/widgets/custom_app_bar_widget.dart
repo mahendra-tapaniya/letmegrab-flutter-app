@@ -25,12 +25,12 @@ class CustomAppBarWidget extends StatelessWidget
         style: TextStyle(
           fontSize: 18.sp,
           fontWeight: FontWeight.bold,
-          color: Colors.white,
+          color: AppColors.cardBackground,
         ),
       ),
       centerTitle: true,
       backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
+      foregroundColor: AppColors.cardBackground,
       elevation: 0,
       automaticallyImplyLeading: showBackButton,
       leading: showBackButton
