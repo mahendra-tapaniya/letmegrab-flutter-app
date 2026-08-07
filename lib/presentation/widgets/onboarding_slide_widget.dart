@@ -87,7 +87,6 @@ class OnboardingSlideWidget extends StatelessWidget {
                       SizedBox(height: 24.h * answer),
                       SizeTransition(
                         axis: Axis.vertical,
-                        axisAlignment: -1,
                         sizeFactor: timeline.answerIn,
                         child: SlideInRightWidget(
                           progress: answer,

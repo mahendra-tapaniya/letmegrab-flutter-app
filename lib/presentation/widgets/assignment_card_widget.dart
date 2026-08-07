@@ -30,7 +30,7 @@ class AssignmentCardWidget extends StatelessWidget {
           border: Border.all(color: Colors.black12),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -41,7 +41,7 @@ class AssignmentCardWidget extends StatelessWidget {
             Container(
               padding: EdgeInsets.all(12.r),
               decoration: BoxDecoration(
-                color: AppColors.secondary.withOpacity(0.15),
+                color: AppColors.secondary.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: Icon(iconData, color: AppColors.secondary, size: 28.sp),
