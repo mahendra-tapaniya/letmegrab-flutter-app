@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
@@ -74,7 +75,18 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
 
     final mins = int.tryParse(_minutesController.text.trim()) ?? 0;
     final secs = int.tryParse(_secondsController.text.trim()) ?? 0;
-    int totalDuration = (mins * 60) + secs;
+
+    if (mins > 5) {
+      showCustomToast('Minutes must be between 0 and 5', isError: true);
+      return;
+    }
+
+    if (secs > 59) {
+      showCustomToast('Seconds must be between 0 and 59', isError: true);
+      return;
+    }
+
+    final int totalDuration = (mins * 60) + secs;
 
     if (totalDuration <= 0) {
       showCustomToast(
@@ -85,8 +97,11 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
     }
 
     if (totalDuration > 300) {
-      totalDuration = 300;
-      showCustomToast('Duration capped at maximum 5 minutes (300s)');
+      showCustomToast(
+        'Total time cannot exceed 5 minutes (300 seconds)',
+        isError: true,
+      );
+      return;
     }
 
     final newTodo = TodoDataEntity(
@@ -174,8 +189,13 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
                     child: TextFormField(
                       controller: _minutesController,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(1),
+                      ],
                       decoration: InputDecoration(
                         labelText: AppStrings.minutesLabel,
+                        hintText: '0 - 5',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
                         ),
@@ -187,8 +207,13 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
                     child: TextFormField(
                       controller: _secondsController,
                       keyboardType: TextInputType.number,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.digitsOnly,
+                        LengthLimitingTextInputFormatter(2),
+                      ],
                       decoration: InputDecoration(
                         labelText: AppStrings.secondsLabel,
+                        hintText: '0 - 59',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12.r),
                         ),

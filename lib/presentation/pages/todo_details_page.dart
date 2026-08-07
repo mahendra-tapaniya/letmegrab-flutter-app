@@ -78,7 +78,9 @@ class _TodoDetailsScopeView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          TodoStatusChipWidget(todoStatusEnum: todoDataEntity.status),
+                          TodoStatusChipWidget(
+                            todoStatusEnum: todoDataEntity.status,
+                          ),
                         ],
                       ),
                       SizedBox(height: 10.h),
@@ -153,22 +155,25 @@ class _TodoDetailsScopeView extends StatelessWidget {
 
                 const Spacer(),
 
-                ElevatedButton.icon(
-                  onPressed: () {
-                    TodoFormBottomSheet.show(
-                      context,
-                      todoDataEntity: todoDataEntity,
-                      todoProvider: provider,
-                    );
-                  },
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text(AppStrings.editButton),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    minimumSize: Size(double.infinity, 50.h),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14.r),
+                Visibility(
+                  visible: ((todoDataEntity.status) != TodoStatusEnum.done),
+                  child: ElevatedButton.icon(
+                    onPressed: () {
+                      TodoFormBottomSheet.show(
+                        context,
+                        todoDataEntity: todoDataEntity,
+                        todoProvider: provider,
+                      );
+                    },
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text(AppStrings.editButton),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      minimumSize: Size(double.infinity, 50.h),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14.r),
+                      ),
                     ),
                   ),
                 ),
