@@ -18,7 +18,7 @@ class LetmegrabApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => getIt<SplashProvider>()),
       ],
       child: ScreenUtilInit(
-        designSize: const Size(375, 812), // Standard design reference resolution
+        designSize: const Size(375, 812),
         minTextAdapt: true,
         splitScreenMode: true,
         builder: (context, child) {

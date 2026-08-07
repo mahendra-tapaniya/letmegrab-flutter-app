@@ -2,9 +2,14 @@ abstract class AppStrings {
   static const String appTitle = 'Letmegrab';
   static const String splashTagline = 'E-Platform Private Limited';
   static const String homeTitle = 'Letmegrab Dashboard';
-  static const String assignmentTitle = 'Assignment 1';
-  static const String assignmentSubtitle = 'LMG - Flutter Animation Task';
+  static const String assignment1Title = 'Assignment 1';
+  static const String assignment1Subtitle = 'Animation Task';
+  static const String assignment2Title = 'Assignment 2';
+  static const String assignment2Subtitle = 'Dart Task';
+  static const String assignment3Title = 'Assignment 3';
+  static const String assignment3Subtitle = 'TODO App Task';
   static const String startAnimation = 'Play Animation';
   static const String resetAnimation = 'Reset Animation';
   static const String animationScreenTitle = 'Animation Replicas';
+  static const String skip = 'SKIP';
 }
