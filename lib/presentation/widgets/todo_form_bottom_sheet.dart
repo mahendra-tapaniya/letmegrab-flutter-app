@@ -5,17 +5,17 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/utils/toast_utils.dart';
-import '../../domain/entities/todo_entity.dart';
+import '../../domain/entities/todo_data_entity.dart';
 import '../state/todo_provider.dart';
 
 class TodoFormBottomSheet extends StatefulWidget {
-  final TodoEntity? todoData;
+  final TodoDataEntity? todoDataEntity;
 
-  const TodoFormBottomSheet({super.key, this.todoData});
+  const TodoFormBottomSheet({super.key, this.todoDataEntity});
 
   static void show(
     BuildContext context, {
-    TodoEntity? todoData,
+    TodoDataEntity? todoDataEntity,
     required TodoProvider todoProvider,
   }) {
     showModalBottomSheet(
@@ -24,7 +24,7 @@ class TodoFormBottomSheet extends StatefulWidget {
       backgroundColor: Colors.transparent,
       builder: (_) => ChangeNotifierProvider.value(
         value: todoProvider,
-        child: TodoFormBottomSheet(todoData: todoData),
+        child: TodoFormBottomSheet(todoDataEntity: todoDataEntity),
       ),
     );
   }
@@ -43,11 +43,11 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
   @override
   void initState() {
     super.initState();
-    final TodoEntity? editData = widget.todoData;
+    final TodoDataEntity? editData = widget.todoDataEntity;
     _titleController = TextEditingController(text: editData?.title ?? '');
     _descController = TextEditingController(text: editData?.description ?? '');
 
-    final initialSeconds = editData?.targetDurationSeconds ?? 60;
+    final initialSeconds = editData?.targetDurationSec ?? 60;
     _minutesController = TextEditingController(
       text: (initialSeconds ~/ 60).toString(),
     );
@@ -68,7 +68,7 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
   Future<void> _submit() async {
     final title = _titleController.text.trim();
     if (title.isEmpty) {
-      showCustomToast('Please enter a TODO title', isError: true);
+      showCustomToast('Please enter a title', isError: true);
       return;
     }
 
@@ -85,20 +85,20 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
     }
 
     if (totalDuration > 300) {
-      totalDuration = 300; // Cap max 5 mins (300s)
+      totalDuration = 300;
       showCustomToast('Duration capped at maximum 5 minutes (300s)');
     }
 
-    final newTodo = TodoEntity(
+    final newTodo = TodoDataEntity(
       id:
-          widget.todoData?.id ??
+          widget.todoDataEntity?.id ??
           DateTime.now().millisecondsSinceEpoch.toString(),
       title: title,
       description: _descController.text.trim(),
-      targetDurationSeconds: totalDuration,
-      elapsedSeconds: widget.todoData?.elapsedSeconds ?? 0,
-      status: widget.todoData?.status ?? TodoStatus.todo,
-      isRunning: widget.todoData?.isRunning ?? false,
+      targetDurationSec: totalDuration,
+      elapsedSec: widget.todoDataEntity?.elapsedSec ?? 0,
+      status: widget.todoDataEntity?.status ?? TodoStatusEnum.todo,
+      isTodoRunning: widget.todoDataEntity?.isTodoRunning ?? false,
     );
 
     final provider = context.read<TodoProvider>();
@@ -106,9 +106,9 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
 
     if (mounted) {
       showCustomToast(
-        widget.todoData != null
-            ? 'TODO updated successfully!'
-            : 'TODO added successfully!',
+        widget.todoDataEntity != null
+            ? 'Updated successfully!'
+            : 'Added successfully!',
       );
       Navigator.of(context).pop();
     }
@@ -116,7 +116,7 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final isEditing = widget.todoData != null;
+    final isEditing = widget.todoDataEntity != null;
 
     return Container(
       padding: EdgeInsets.only(
@@ -158,14 +158,16 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
               TextFormField(
                 controller: _descController,
                 maxLines: 3,
+                textAlign: TextAlign.start,
                 decoration: InputDecoration(
                   labelText: AppStrings.descFieldLabel,
+                  alignLabelWithHint: true,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 16.h),
               Row(
                 children: [
                   Expanded(
@@ -222,7 +224,11 @@ class _TodoFormBottomSheetState extends State<TodoFormBottomSheet> {
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                       ),
-                      child: const Text(AppStrings.saveButton),
+                      child: Text(
+                        isEditing
+                            ? AppStrings.updateButton
+                            : AppStrings.saveButton,
+                      ),
                     ),
                   ),
                 ],

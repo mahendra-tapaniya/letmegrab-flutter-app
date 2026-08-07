@@ -1,9 +1,9 @@
 import '../repositories/todo_repository.dart';
 
-class DeleteTodoUseCase {
-  final TodoRepository _repository;
+class DeleteTodoDataUseCase {
+  final TodoRepository _todoRepository;
 
-  DeleteTodoUseCase(this._repository);
+  DeleteTodoDataUseCase(this._todoRepository);
 
-  Future<void> execute(String id) => _repository.deleteTodo(id);
+  Future<void> execute(String id) => _todoRepository.deleteTodo(id);
 }

@@ -10,13 +10,13 @@ import 'skip_button_widget.dart';
 import 'slide_in_right_widget.dart';
 
 class OnboardingSlideWidget extends StatelessWidget {
-  final OnboardingSlide slide;
-  final SlideTimeline timeline;
+  final OnboardingSlide onboardingSlide;
+  final SlideTimeline slideTimeline;
   final VoidCallback onSkip;
 
   const OnboardingSlideWidget({
-    required this.slide,
-    required this.timeline,
+    required this.onboardingSlide,
+    required this.slideTimeline,
     required this.onSkip,
     super.key,
   });
@@ -45,13 +45,13 @@ class OnboardingSlideWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: timeline.controller,
+      animation: slideTimeline.controller,
       builder: (context, _) {
-        final double question = timeline.questionIn.value;
-        final double answer = timeline.answerIn.value;
+        final double question = slideTimeline.questionIn.value;
+        final double answer = slideTimeline.answerIn.value;
 
         return Container(
-          color: slide.background,
+          color: onboardingSlide.background,
           child: Padding(
             padding: EdgeInsets.fromLTRB(
               24.w,
@@ -61,7 +61,7 @@ class OnboardingSlideWidget extends StatelessWidget {
             ),
             child: Column(
               children: [
-                if (slide.showSkip)
+                if (onboardingSlide.showSkip)
                   Align(
                     alignment: Alignment.topRight,
                     child: SkipButtonWidget(onTap: onSkip),
@@ -74,11 +74,11 @@ class OnboardingSlideWidget extends StatelessWidget {
                       SlideInRightWidget(
                         progress: question,
                         child: Text(
-                          slide.question,
+                          onboardingSlide.question,
                           style: _questionStyle(
                             Color.lerp(
                               AppColors.cardBackground,
-                              slide.questionColor,
+                              onboardingSlide.questionColor,
                               answer,
                             )!,
                             lerpDouble(30, 26.0, answer)!.sp,
@@ -88,15 +88,21 @@ class OnboardingSlideWidget extends StatelessWidget {
                       SizedBox(height: 24.h * answer),
                       SizeTransition(
                         axis: Axis.vertical,
-                        sizeFactor: timeline.answerIn,
+                        sizeFactor: slideTimeline.answerIn,
                         child: SlideInRightWidget(
                           progress: answer,
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(slide.answerTitle, style: _answerTitleStyle),
+                              Text(
+                                onboardingSlide.answerTitle,
+                                style: _answerTitleStyle,
+                              ),
                               SizedBox(height: 10.h),
-                              Text(slide.answerBody, style: _answerBodyStyle),
+                              Text(
+                                onboardingSlide.answerBody,
+                                style: _answerBodyStyle,
+                              ),
                             ],
                           ),
                         ),

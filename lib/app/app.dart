@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
 import '../core/constants/app_colors.dart';
+import '../core/constants/app_routes.dart';
 import '../core/constants/app_strings.dart';
 import '../core/services/service_locator.dart';
 import '../presentation/state/splash_provider.dart';
@@ -30,7 +31,7 @@ class LetmegrabApp extends StatelessWidget {
               scaffoldBackgroundColor: AppColors.background,
               colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary),
             ),
-            routerConfig: AppRoutes.router,
+            routerConfig: AppRouter.router,
           );
         },
       ),

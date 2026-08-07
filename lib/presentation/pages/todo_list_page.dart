@@ -4,10 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/services/service_locator.dart';
 import '../../core/utils/toast_utils.dart';
-import '../../domain/entities/todo_entity.dart';
+import '../../domain/entities/todo_data_entity.dart';
 import '../state/todo_provider.dart';
 import '../widgets/custom_app_bar_widget.dart';
 import '../widgets/todo_form_bottom_sheet.dart';
@@ -19,7 +20,7 @@ class TodoListPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<TodoProvider>.value(
-      value: getIt<TodoProvider>()..loadTodos(),
+      value: getIt<TodoProvider>()..loadTodo(),
       child: const _TodoListScopeView(),
     );
   }
@@ -30,7 +31,7 @@ class _TodoListScopeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = context.watch<TodoProvider>();
+    final todoProvider = context.watch<TodoProvider>();
 
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -38,22 +39,12 @@ class _TodoListScopeView extends StatelessWidget {
         title: AppStrings.todoListTitle,
         showBackButton: true,
       ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          TodoFormBottomSheet.show(
-            context,
-            todoProvider: context.read<TodoProvider>(),
-          );
-        },
-        backgroundColor: AppColors.primary,
-        child: const Icon(Icons.add, color: Colors.white),
-      ),
       body: Padding(
         padding: EdgeInsets.all(16.r),
         child: Column(
           children: [
             TextField(
-              onChanged: provider.setSearchQuery,
+              onChanged: todoProvider.setSearchQuery,
               decoration: InputDecoration(
                 hintText: AppStrings.searchPlaceholder,
                 prefixIcon: const Icon(Icons.search),
@@ -71,7 +62,7 @@ class _TodoListScopeView extends StatelessWidget {
             ),
             SizedBox(height: 16.h),
             Expanded(
-              child: provider.todos.isEmpty
+              child: todoProvider.todoDataEntityList.isEmpty
                   ? Center(
                       child: Text(
                         AppStrings.emptyTodoList,
@@ -83,21 +74,21 @@ class _TodoListScopeView extends StatelessWidget {
                       ),
                     )
                   : ListView.separated(
-                      itemCount: provider.todos.length,
+                      itemCount: todoProvider.todoDataEntityList.length,
                       separatorBuilder: (BuildContext context, int index) =>
                           SizedBox(height: 12.h),
                       itemBuilder: (BuildContext context, int index) {
-                        final TodoEntity todoData = provider.todos[index];
+                        final TodoDataEntity todoData = todoProvider.todoDataEntityList[index];
                         return TodoItemWidget(
-                          todo: todoData,
+                          todoDataEntity: todoData,
                           onTap: () => context.pushNamed(
-                            'todoDetails',
+                            AppRoutes.todoDetailsName,
                             pathParameters: {'id': todoData.id},
                           ),
                           onDelete: () async {
-                            await provider.deleteTodo(todoData.id);
+                            await todoProvider.deleteTodo(todoData.id);
                             if (context.mounted) {
-                              showCustomToast('TODO deleted');
+                              showCustomToast('Deleted successfully!');
                             }
                           },
                         );
@@ -105,6 +96,27 @@ class _TodoListScopeView extends StatelessWidget {
                     ),
             ),
           ],
+        ),
+      ),
+      bottomNavigationBar: Container(
+        margin: EdgeInsets.fromLTRB(16.r, 0.r, 16.r, 5.r),
+        child: ElevatedButton.icon(
+          onPressed: () {
+            TodoFormBottomSheet.show(
+              context,
+              todoProvider: context.read<TodoProvider>(),
+            );
+          },
+          icon: const Icon(Icons.add),
+          label: const Text(AppStrings.saveButton),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            minimumSize: Size(double.infinity, 50.h),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+          ),
         ),
       ),
     );

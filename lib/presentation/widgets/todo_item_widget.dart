@@ -2,17 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../core/constants/app_colors.dart';
-import '../../domain/entities/todo_entity.dart';
+import '../../domain/entities/todo_data_entity.dart';
 import 'todo_status_chip_widget.dart';
 
 class TodoItemWidget extends StatelessWidget {
-  final TodoEntity todo;
+  final TodoDataEntity todoDataEntity;
   final VoidCallback onTap;
   final VoidCallback onDelete;
 
   const TodoItemWidget({
     super.key,
-    required this.todo,
+    required this.todoDataEntity,
     required this.onTap,
     required this.onDelete,
   });
@@ -25,13 +25,14 @@ class TodoItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final remaining = todo.targetDurationSeconds - todo.elapsedSeconds;
+    final remaining =
+        todoDataEntity.targetDurationSec - todoDataEntity.elapsedSec;
 
     return InkWell(
       onTap: onTap,
-      borderRadius: BorderRadius.circular(16.r),
+      borderRadius: BorderRadius.circular(10.r),
       child: Container(
-        padding: EdgeInsets.all(16.r),
+        padding: EdgeInsets.all(10.r),
         decoration: BoxDecoration(
           color: AppColors.cardBackground,
           borderRadius: BorderRadius.circular(16.r),
@@ -44,74 +45,65 @@ class TodoItemWidget extends StatelessWidget {
             ),
           ],
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          todo.title,
-                          style: TextStyle(
-                            fontSize: 16.sp,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.textPrimary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      SizedBox(width: 8.w),
-                      TodoStatusChipWidget(status: todo.status),
-                    ],
-                  ),
-                  SizedBox(height: 6.h),
-                  Text(
-                    todo.description.isEmpty
-                        ? 'No description'
-                        : todo.description,
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    todoDataEntity.title,
                     style: TextStyle(
-                      fontSize: 13.sp,
-                      color: AppColors.textSecondary,
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.bold,
+                      color: AppColors.textPrimary,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 8.h),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.timer_outlined,
-                        size: 16.sp,
-                        color: todo.isRunning
-                            ? AppColors.secondary
-                            : AppColors.textSecondary,
-                      ),
-                      SizedBox(width: 4.w),
-                      Text(
-                        'Time Left: ${_formatTime(remaining > 0 ? remaining : 0)}',
-                        style: TextStyle(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w600,
-                          color: todo.isRunning
-                              ? AppColors.secondary
-                              : AppColors.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                ),
+                TodoStatusChipWidget(todoStatusEnum: todoDataEntity.status),
+              ],
             ),
-            SizedBox(width: 8.w),
-            IconButton(
-              icon: const Icon(Icons.delete_outline_rounded),
-              color: AppColors.deleteRed,
-              tooltip: '', // Disables tooltip
-              onPressed: onDelete,
+            SizedBox(height: 6.h),
+            Text(
+              todoDataEntity.description.isEmpty
+                  ? 'No description'
+                  : todoDataEntity.description,
+              style: TextStyle(fontSize: 14.sp, color: AppColors.textSecondary),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            SizedBox(height: 8.h),
+            Divider(color: AppColors.dividerColor, height: 1),
+            Row(
+              children: [
+                Icon(
+                  Icons.timer_outlined,
+                  size: 20.sp,
+                  color: todoDataEntity.isTodoRunning
+                      ? AppColors.secondary
+                      : AppColors.textSecondary,
+                ),
+                SizedBox(width: 4.w),
+                Text(
+                  'Time Left: ${_formatTime(remaining > 0 ? remaining : 0)}',
+                  style: TextStyle(
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w600,
+                    color: todoDataEntity.isTodoRunning
+                        ? AppColors.secondary
+                        : AppColors.textSecondary,
+                  ),
+                ),
+                Spacer(),
+                IconButton(
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  color: AppColors.deleteRed,
+                  tooltip: '',
+                  onPressed: onDelete,
+                ),
+              ],
             ),
           ],
         ),

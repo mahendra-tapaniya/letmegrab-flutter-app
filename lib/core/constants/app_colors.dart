@@ -25,4 +25,6 @@ abstract class AppColors {
   static const Color statusDoneBg = Color(0xFFDCFCE7);
   static const Color statusDoneText = Color(0xFF16A34A);
   static const Color deleteRed = Color(0xFFEF4444);
+  static const Color  dividerColor = Color(0xFFF3F3F3);
+
 }

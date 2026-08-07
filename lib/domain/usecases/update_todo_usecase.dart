@@ -1,10 +1,10 @@
-import '../entities/todo_entity.dart';
+import '../entities/todo_data_entity.dart';
 import '../repositories/todo_repository.dart';
 
-class UpdateTodoUseCase {
-  final TodoRepository _repository;
+class UpdateUserTodoUseCase {
+  final TodoRepository _todoRepository;
 
-  UpdateTodoUseCase(this._repository);
+  UpdateUserTodoUseCase(this._todoRepository);
 
-  Future<void> execute(TodoEntity todo) => _repository.updateTodo(todo);
+  Future<void> execute(TodoDataEntity todo) => _todoRepository.updateTodo(todo);
 }

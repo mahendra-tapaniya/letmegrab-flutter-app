@@ -3,12 +3,12 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
-import '../../domain/entities/todo_entity.dart';
+import '../../domain/entities/todo_data_entity.dart';
 
 class TodoStatusChipWidget extends StatelessWidget {
-  final TodoStatus status;
+  final TodoStatusEnum todoStatusEnum;
 
-  const TodoStatusChipWidget({super.key, required this.status});
+  const TodoStatusChipWidget({super.key, required this.todoStatusEnum});
 
   @override
   Widget build(BuildContext context) {
@@ -16,18 +16,18 @@ class TodoStatusChipWidget extends StatelessWidget {
     Color textColor;
     String text;
 
-    switch (status) {
-      case TodoStatus.todo:
+    switch (todoStatusEnum) {
+      case TodoStatusEnum.todo:
         bg = AppColors.statusTodoBg;
         textColor = AppColors.statusTodoText;
         text = AppStrings.statusTodo;
         break;
-      case TodoStatus.inProgress:
+      case TodoStatusEnum.inProgress:
         bg = AppColors.statusInProgressBg;
         textColor = AppColors.statusInProgressText;
         text = AppStrings.statusInProgress;
         break;
-      case TodoStatus.done:
+      case TodoStatusEnum.done:
         bg = AppColors.statusDoneBg;
         textColor = AppColors.statusDoneText;
         text = AppStrings.statusDone;
@@ -35,7 +35,7 @@ class TodoStatusChipWidget extends StatelessWidget {
     }
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 2.h),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(12.r),
@@ -43,7 +43,7 @@ class TodoStatusChipWidget extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          fontSize: 11.sp,
+          fontSize: 12.sp,
           fontWeight: FontWeight.bold,
           color: textColor,
         ),

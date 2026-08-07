@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_colors.dart';
+import '../../core/constants/app_routes.dart';
 import '../../core/constants/app_strings.dart';
 import '../state/splash_provider.dart';
 
@@ -42,7 +43,7 @@ class _SplashPageState extends State<SplashPage>
       final splashProvider = context.read<SplashProvider>();
       await splashProvider.initializeApp();
       if (mounted) {
-        context.goNamed('home');
+        context.goNamed(AppRoutes.homeName);
       }
     });
   }

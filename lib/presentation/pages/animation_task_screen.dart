@@ -10,14 +10,14 @@ import '../../core/models/onboarding_slide.dart';
 import '../state/slide_timeline.dart';
 import '../widgets/onboarding_slide_widget.dart';
 
-class AnimationTaskPage extends StatefulWidget {
-  const AnimationTaskPage({super.key});
+class AnimationTaskScreen extends StatefulWidget {
+  const AnimationTaskScreen({super.key});
 
   @override
-  State<AnimationTaskPage> createState() => _AnimationTaskPageState();
+  State<AnimationTaskScreen> createState() => _AnimationTaskScreenState();
 }
 
-class _AnimationTaskPageState extends State<AnimationTaskPage>
+class _AnimationTaskScreenState extends State<AnimationTaskScreen>
     with TickerProviderStateMixin {
   int _current = 0;
   Timer? _holdTimer;
@@ -25,8 +25,8 @@ class _AnimationTaskPageState extends State<AnimationTaskPage>
   final CarouselSliderController _carouselController =
       CarouselSliderController();
 
-  late final List<OnboardingSlide> _slides = AppSlides.items
-      .take(AppSlides.maxSlides)
+  late final List<OnboardingSlide> _slides = AnimationSlides.slides
+      .take(AnimationSlides.maxSlides)
       .toList();
 
   late final List<SlideTimeline> _timelines = [
@@ -58,7 +58,7 @@ class _AnimationTaskPageState extends State<AnimationTaskPage>
   void _scheduleNext() {
     _holdTimer?.cancel();
     _holdTimer = Timer(
-      const Duration(milliseconds: AppTimings.holdMs),
+      const Duration(milliseconds: AppTimings.holdScreenMs),
       () => _carouselController.nextPage(
         duration: const Duration(milliseconds: AppTimings.shiftMs),
         curve: Curves.easeInOut,
@@ -99,8 +99,8 @@ class _AnimationTaskPageState extends State<AnimationTaskPage>
           items: [
             for (int i = 0; i < _slides.length; i++)
               OnboardingSlideWidget(
-                slide: _slides[i],
-                timeline: _timelines[i],
+                onboardingSlide: _slides[i],
+                slideTimeline: _timelines[i],
                 onSkip: _skip,
               ),
           ],

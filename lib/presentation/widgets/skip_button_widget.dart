@@ -23,7 +23,7 @@ class SkipButtonWidget extends StatelessWidget {
           AppStrings.skip,
           style: TextStyle(
             color: AppColors.cardBackground,
-            fontSize: 13.sp,
+            fontSize: 12.sp,
             fontWeight: FontWeight.w700,
             letterSpacing: 1.2,
           ),

@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../core/constants/app_strings.dart';
 import '../../core/services/service_locator.dart';
-import '../../domain/entities/todo_entity.dart';
+import '../../domain/entities/todo_data_entity.dart';
 import '../state/todo_provider.dart';
 import '../widgets/custom_app_bar_widget.dart';
 import '../widgets/todo_form_bottom_sheet.dart';
@@ -19,7 +19,7 @@ class TodoDetailsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ChangeNotifierProvider<TodoProvider>.value(
-      value: getIt<TodoProvider>()..loadTodos(),
+      value: getIt<TodoProvider>()..loadTodo(),
       child: _TodoDetailsScopeView(todoId: todoId),
     );
   }
@@ -29,12 +29,6 @@ class _TodoDetailsScopeView extends StatelessWidget {
   final String todoId;
 
   const _TodoDetailsScopeView({required this.todoId});
-
-  String _formatTime(int totalSecs) {
-    final mins = totalSecs ~/ 60;
-    final secs = totalSecs % 60;
-    return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,26 +40,26 @@ class _TodoDetailsScopeView extends StatelessWidget {
       ),
       body: Consumer<TodoProvider>(
         builder: (context, provider, child) {
-          final todo = provider.getTodoById(todoId);
+          final TodoDataEntity? todoDataEntity = provider.getTodoById(todoId);
 
-          if (todo == null) {
+          if (todoDataEntity == null) {
             return const Center(child: Text('TODO item not found'));
           }
 
-          final remaining = todo.targetDurationSeconds - todo.elapsedSeconds;
+          final remainTime =
+              todoDataEntity.targetDurationSec - todoDataEntity.elapsedSec;
 
           return Padding(
-            padding: EdgeInsets.all(20.r),
+            padding: EdgeInsets.all(16.r),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Main Card
                 Container(
                   width: double.infinity,
-                  padding: EdgeInsets.all(20.r),
+                  padding: EdgeInsets.all(16.r),
                   decoration: BoxDecoration(
                     color: AppColors.cardBackground,
-                    borderRadius: BorderRadius.circular(20.r),
+                    borderRadius: BorderRadius.circular(10.r),
                     border: Border.all(color: Colors.black12),
                   ),
                   child: Column(
@@ -76,7 +70,7 @@ class _TodoDetailsScopeView extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              todo.title,
+                              todoDataEntity.title,
                               style: TextStyle(
                                 fontSize: 22.sp,
                                 fontWeight: FontWeight.bold,
@@ -84,44 +78,42 @@ class _TodoDetailsScopeView extends StatelessWidget {
                               ),
                             ),
                           ),
-                          TodoStatusChipWidget(status: todo.status),
+                          TodoStatusChipWidget(todoStatusEnum: todoDataEntity.status),
                         ],
                       ),
-                      SizedBox(height: 12.h),
+                      SizedBox(height: 10.h),
                       Text(
-                        todo.description.isEmpty
+                        todoDataEntity.description.isEmpty
                             ? 'No description provided'
-                            : todo.description,
+                            : todoDataEntity.description,
                         style: TextStyle(
                           fontSize: 14.sp,
                           color: AppColors.textSecondary,
                         ),
                       ),
                       SizedBox(height: 20.h),
-
-                      // Timer Display
                       Center(
                         child: Column(
                           children: [
                             Text(
-                              _formatTime(remaining > 0 ? remaining : 0),
+                              _formatTime(remainTime > 0 ? remainTime : 0),
                               style: TextStyle(
                                 fontSize: 42.sp,
                                 fontWeight: FontWeight.bold,
-                                color: todo.isRunning
+                                color: todoDataEntity.isTodoRunning
                                     ? AppColors.secondary
                                     : AppColors.primary,
                               ),
                             ),
                             SizedBox(height: 4.h),
                             Text(
-                              todo.status == TodoStatus.done
+                              todoDataEntity.status == TodoStatusEnum.done
                                   ? 'Completed'
-                                  : (todo.isRunning
-                                  ? 'Running...'
-                                  : 'Paused / Ready'),
+                                  : (todoDataEntity.isTodoRunning
+                                        ? 'Running...'
+                                        : 'Paused / Ready'),
                               style: TextStyle(
-                                fontSize: 13.sp,
+                                fontSize: 12.sp,
                                 color: AppColors.textSecondary,
                               ),
                             ),
@@ -131,60 +123,41 @@ class _TodoDetailsScopeView extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 SizedBox(height: 24.h),
-
-                // Control Buttons (Play, Pause, Stop)
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                   children: [
-                    // Play Button
-                    IconButton.filled(
-                      iconSize: 32.sp,
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.statusDoneText,
-                      ),
-                      icon: const Icon(Icons.play_arrow_rounded),
-                      tooltip: '',
-                      onPressed: todo.status == TodoStatus.done
+                    _buildTimerButton(
+                      icon: Icons.play_arrow_rounded,
+                      backgroundColor: AppColors.statusDoneText,
+                      onPressed: todoDataEntity.status == TodoStatusEnum.done
                           ? null
-                          : () => provider.startTimer(todo.id),
+                          : () => provider.startTimer(todoDataEntity.id),
                     ),
-                    // Pause Button
-                    IconButton.filled(
-                      iconSize: 32.sp,
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.accent,
-                      ),
-                      icon: const Icon(Icons.pause_rounded),
-                      tooltip: '',
-                      onPressed: todo.isRunning
-                          ? () => provider.pauseTimer(todo.id)
+                    _buildTimerButton(
+                      icon: Icons.pause_rounded,
+                      backgroundColor: AppColors.accent,
+                      onPressed: todoDataEntity.isTodoRunning
+                          ? () => provider.pauseTimer(todoDataEntity.id)
                           : null,
                     ),
-                    // Stop / Finish Button
-                    IconButton.filled(
-                      iconSize: 32.sp,
-                      style: IconButton.styleFrom(
-                        backgroundColor: AppColors.deleteRed,
-                      ),
-                      icon: const Icon(Icons.stop_rounded),
-                      tooltip: '',
-                      onPressed: todo.status == TodoStatus.done
+                    _buildTimerButton(
+                      icon: Icons.stop_rounded,
+                      backgroundColor: AppColors.deleteRed,
+                      onPressed: todoDataEntity.status == TodoStatusEnum.done
                           ? null
-                          : () => provider.stopTimer(todo.id),
+                          : () => provider.stopTimer(todoDataEntity.id),
                     ),
                   ],
                 ),
 
                 const Spacer(),
 
-                // Edit Button
                 ElevatedButton.icon(
                   onPressed: () {
                     TodoFormBottomSheet.show(
                       context,
-                      todoData: todo,
+                      todoDataEntity: todoDataEntity,
                       todoProvider: provider,
                     );
                   },
@@ -204,6 +177,26 @@ class _TodoDetailsScopeView extends StatelessWidget {
           );
         },
       ),
+    );
+  }
+
+  String _formatTime(int totalSecs) {
+    final mins = totalSecs ~/ 60;
+    final secs = totalSecs % 60;
+    return '${mins.toString().padLeft(2, '0')}:${secs.toString().padLeft(2, '0')}';
+  }
+
+  Widget _buildTimerButton({
+    required IconData icon,
+    required Color backgroundColor,
+    required VoidCallback? onPressed,
+  }) {
+    return IconButton.filled(
+      iconSize: 30.sp,
+      style: IconButton.styleFrom(backgroundColor: backgroundColor),
+      icon: Icon(icon),
+      tooltip: '',
+      onPressed: onPressed,
     );
   }
 }

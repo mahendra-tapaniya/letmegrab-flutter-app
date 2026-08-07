@@ -2,9 +2,9 @@ import 'package:flutter/foundation.dart';
 import '../../domain/usecases/process_numbers_usecase.dart';
 
 class DartTaskProvider extends ChangeNotifier {
-  final ProcessNumbersUseCase _processNumbersUseCase;
+  final DartNumbersUseCase _dartNumbersUseCase;
 
-  DartTaskProvider(this._processNumbersUseCase);
+  DartTaskProvider(this._dartNumbersUseCase);
 
   List<int> _rawInput = [9, 7, 6, 5, 9, 3, 4, 4, 2];
 
@@ -14,8 +14,7 @@ class DartTaskProvider extends ChangeNotifier {
 
   List<int> get processedOutput => _processedOutput;
 
-  void processRawInputString(String text) {
-    // Parse comma separated string into integer list
+  void processRawString(String text) {
     final List<String> items = text.split(',');
     final List<int> parsedList = [];
 
@@ -28,12 +27,12 @@ class DartTaskProvider extends ChangeNotifier {
     }
 
     _rawInput = parsedList;
-    _processedOutput = _processNumbersUseCase.execute(_rawInput);
+    _processedOutput = _dartNumbersUseCase.execute(_rawInput);
     notifyListeners();
   }
 
   void executeDefaultTask() {
-    _processedOutput = _processNumbersUseCase.execute(_rawInput);
+    _processedOutput = _dartNumbersUseCase.execute(_rawInput);
     notifyListeners();
   }
 }

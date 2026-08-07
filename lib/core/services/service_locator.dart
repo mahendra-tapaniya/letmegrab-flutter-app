@@ -22,35 +22,35 @@ void setupServiceLocator() {
     );
   }
 
-  if (!getIt.isRegistered<TodoLocalDataSource>()) {
-    getIt.registerLazySingleton<TodoLocalDataSource>(
+  if (!getIt.isRegistered<TodoScreenLocalDataSource>()) {
+    getIt.registerLazySingleton<TodoScreenLocalDataSource>(
       () => TodoLocalDataSourceImpl(storage: getIt<FlutterSecureStorage>()),
     );
   }
 
   if (!getIt.isRegistered<TodoRepository>()) {
     getIt.registerLazySingleton<TodoRepository>(
-      () => TodoRepositoryImpl(getIt<TodoLocalDataSource>()),
+      () => TodoRepositoryImpl(getIt<TodoScreenLocalDataSource>()),
     );
   }
 
-  if (!getIt.isRegistered<ProcessNumbersUseCase>()) {
-    getIt.registerLazySingleton(() => ProcessNumbersUseCase());
+  if (!getIt.isRegistered<DartNumbersUseCase>()) {
+    getIt.registerLazySingleton(() => DartNumbersUseCase());
   }
-  if (!getIt.isRegistered<GetTodosUseCase>()) {
-    getIt.registerLazySingleton(() => GetTodosUseCase(getIt<TodoRepository>()));
+  if (!getIt.isRegistered<GetTodoDataUseCase>()) {
+    getIt.registerLazySingleton(() => GetTodoDataUseCase(getIt<TodoRepository>()));
   }
-  if (!getIt.isRegistered<SaveTodoUseCase>()) {
-    getIt.registerLazySingleton(() => SaveTodoUseCase(getIt<TodoRepository>()));
+  if (!getIt.isRegistered<SaveTodoDataUseCase>()) {
+    getIt.registerLazySingleton(() => SaveTodoDataUseCase(getIt<TodoRepository>()));
   }
-  if (!getIt.isRegistered<UpdateTodoUseCase>()) {
+  if (!getIt.isRegistered<UpdateUserTodoUseCase>()) {
     getIt.registerLazySingleton(
-      () => UpdateTodoUseCase(getIt<TodoRepository>()),
+      () => UpdateUserTodoUseCase(getIt<TodoRepository>()),
     );
   }
-  if (!getIt.isRegistered<DeleteTodoUseCase>()) {
+  if (!getIt.isRegistered<DeleteTodoDataUseCase>()) {
     getIt.registerLazySingleton(
-      () => DeleteTodoUseCase(getIt<TodoRepository>()),
+      () => DeleteTodoDataUseCase(getIt<TodoRepository>()),
     );
   }
 
@@ -59,17 +59,17 @@ void setupServiceLocator() {
   }
   if (!getIt.isRegistered<DartTaskProvider>()) {
     getIt.registerFactory(
-      () => DartTaskProvider(getIt<ProcessNumbersUseCase>()),
+      () => DartTaskProvider(getIt<DartNumbersUseCase>()),
     );
   }
 
   if (!getIt.isRegistered<TodoProvider>()) {
     getIt.registerLazySingleton(
       () => TodoProvider(
-        getIt<GetTodosUseCase>(),
-        getIt<SaveTodoUseCase>(),
-        getIt<UpdateTodoUseCase>(),
-        getIt<DeleteTodoUseCase>(),
+        getIt<GetTodoDataUseCase>(),
+        getIt<SaveTodoDataUseCase>(),
+        getIt<UpdateUserTodoUseCase>(),
+        getIt<DeleteTodoDataUseCase>(),
       ),
     );
   }

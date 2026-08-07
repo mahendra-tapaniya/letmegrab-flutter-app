@@ -1,12 +1,12 @@
 import '../models/onboarding_slide.dart';
 import 'app_colors.dart';
 
-class AppSlides {
-  const AppSlides._();
+class AnimationSlides {
+  const AnimationSlides._();
 
   static const int maxSlides = 5;
 
-  static const List<OnboardingSlide> items = [
+  static const List<OnboardingSlide> slides = [
     OnboardingSlide(
       background: AppColors.onboardingGreen,
       questionColor: AppColors.onboardingGreenDark,
@@ -30,18 +30,18 @@ class AppSlides {
       answerBody: 'We deliver to\n20,000+ pin codes\nacross India.',
     ),
     OnboardingSlide(
-      background: AppColors.onboardingRed,
-      questionColor: AppColors.onboardingRedDark,
-      question: 'How do I minimize\nreturns and losses?',
-      answerTitle: 'With us,',
-      answerBody: 'you get fewer\nreturns and\nmore profit.',
-    ),
-    OnboardingSlide(
       background: AppColors.onboardingOrange,
       questionColor: AppColors.onboardingOrangeDark,
       question: 'What if most of my\nsales happen offline?',
       answerTitle: 'No worries',
       answerBody: 'offline exposure is\npart of the plan.',
+    ),
+    OnboardingSlide(
+      background: AppColors.onboardingRed,
+      questionColor: AppColors.onboardingRedDark,
+      question: 'How do I minimize\nreturns and losses?',
+      answerTitle: 'With us,',
+      answerBody: 'you get fewer\nreturns and\nmore profit.',
     ),
   ];
 }

@@ -1,4 +1,4 @@
-class ProcessNumbersUseCase {
+class DartNumbersUseCase {
   List<int> execute(List<int> rowInput) {
     final List<int> uniqueNumbers = [];
     for (int i = 0; i < rowInput.length; i++) {
