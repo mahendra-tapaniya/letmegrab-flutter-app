@@ -1,5 +1,9 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
+
+import '../../core/constants/app_strings.dart';
+import '../../core/services/notification_service.dart';
 import '../../domain/entities/todo_data_entity.dart';
 import '../../domain/usecases/delete_todo_usecase.dart';
 import '../../domain/usecases/get_todos_usecase.dart';
@@ -11,12 +15,14 @@ class TodoProvider extends ChangeNotifier {
   final SaveTodoDataUseCase _saveTodoDataUseCase;
   final UpdateUserTodoUseCase _updateUserTodoUseCase;
   final DeleteTodoDataUseCase _deleteTodoDataUseCase;
+  final NotificationService _notificationService;
 
   TodoProvider(
     this._getTodoDataUseCase,
     this._saveTodoDataUseCase,
     this._updateUserTodoUseCase,
     this._deleteTodoDataUseCase,
+    this._notificationService,
   ) {
     _startGlobalTicker();
   }
@@ -68,7 +74,9 @@ class TodoProvider extends ChangeNotifier {
       _todoDataEntityList[existingIndex] = todoDataEntity;
       await _updateUserTodoUseCase.execute(todoDataEntity);
     } else {
-      _todoDataEntityList.add(todoDataEntity); // Now works without generic cast error!
+      _todoDataEntityList.add(
+        todoDataEntity,
+      ); // Now works without generic cast error!
       await _saveTodoDataUseCase.execute(todoDataEntity);
     }
     notifyListeners();
@@ -84,14 +92,20 @@ class TodoProvider extends ChangeNotifier {
   void startTimer(String id) {
     final index = _todoDataEntityList.indexWhere((t) => t.id == id);
     if (index >= 0) {
-      final item = _todoDataEntityList[index];
-      if (item.status == TodoStatusEnum.done) return;
+      final todoDataEntity = _todoDataEntityList[index];
+      if (todoDataEntity.status == TodoStatusEnum.done) return;
 
-      _todoDataEntityList[index] = item.copyWith(
+      _todoDataEntityList[index] = todoDataEntity.copyWith(
         isTodoRunning: true,
         status: TodoStatusEnum.inProgress,
       );
       _updateUserTodoUseCase.execute(_todoDataEntityList[index]);
+      _notificationService.showNotification(
+        id: todoDataEntity.id.hashCode,
+        title: AppStrings.notificationTitleStarted,
+        body: '${todoDataEntity.title} ${AppStrings.notificationBodyStarted}',
+      );
+
       notifyListeners();
     }
   }
@@ -99,11 +113,19 @@ class TodoProvider extends ChangeNotifier {
   void pauseTimer(String id) {
     final index = _todoDataEntityList.indexWhere((t) => t.id == id);
     if (index >= 0) {
-      _todoDataEntityList[index] = _todoDataEntityList[index].copyWith(
+      final todoDataEntity = _todoDataEntityList[index];
+
+      _todoDataEntityList[index] = todoDataEntity.copyWith(
         isTodoRunning: false,
         status: TodoStatusEnum.inProgress,
       );
       _updateUserTodoUseCase.execute(_todoDataEntityList[index]);
+      _notificationService.showNotification(
+        id: todoDataEntity.id.hashCode,
+        title: AppStrings.notificationTitlePaused,
+        body: '${todoDataEntity.title} ${AppStrings.notificationBodyPaused}',
+      );
+
       notifyListeners();
     }
   }
@@ -111,13 +133,19 @@ class TodoProvider extends ChangeNotifier {
   void stopTimer(String id) {
     final index = _todoDataEntityList.indexWhere((t) => t.id == id);
     if (index >= 0) {
-      final item = _todoDataEntityList[index];
-      _todoDataEntityList[index] = item.copyWith(
+      final todoDataEntity = _todoDataEntityList[index];
+      _todoDataEntityList[index] = todoDataEntity.copyWith(
         isTodoRunning: false,
-        elapsedSec: item.targetDurationSec,
+        elapsedSec: todoDataEntity.targetDurationSec,
         status: TodoStatusEnum.done,
       );
       _updateUserTodoUseCase.execute(_todoDataEntityList[index]);
+      _notificationService.showNotification(
+        id: todoDataEntity.id.hashCode,
+        title: AppStrings.notificationTitleCompleted,
+        body: '${todoDataEntity.title} ${AppStrings.notificationBodyCompleted}',
+      );
+
       notifyListeners();
     }
   }
@@ -127,17 +155,22 @@ class TodoProvider extends ChangeNotifier {
     _tickerTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       bool isChanges = false;
       for (int i = 0; i < _todoDataEntityList.length; i++) {
-        final todo = _todoDataEntityList[i];
-        if (todo.isTodoRunning) {
-          final newElapsed = todo.elapsedSec + 1;
-          if (newElapsed >= todo.targetDurationSec) {
-            _todoDataEntityList[i] = todo.copyWith(
-              elapsedSec: todo.targetDurationSec,
+        final todoDataEntity = _todoDataEntityList[i];
+        if (todoDataEntity.isTodoRunning) {
+          final newElapsed = todoDataEntity.elapsedSec + 1;
+          if (newElapsed >= todoDataEntity.targetDurationSec) {
+            _todoDataEntityList[i] = todoDataEntity.copyWith(
+              elapsedSec: todoDataEntity.targetDurationSec,
               isTodoRunning: false,
               status: TodoStatusEnum.done,
             );
+            _notificationService.showNotification(
+              id: todoDataEntity.id.hashCode,
+              title: AppStrings.notificationTitleCompleted,
+              body: '${todoDataEntity.title} ${AppStrings.notificationBodyCompleted}',
+            );
           } else {
-            _todoDataEntityList[i] = todo.copyWith(elapsedSec: newElapsed);
+            _todoDataEntityList[i] = todoDataEntity.copyWith(elapsedSec: newElapsed);
           }
           _updateUserTodoUseCase.execute(_todoDataEntityList[i]);
           isChanges = true;

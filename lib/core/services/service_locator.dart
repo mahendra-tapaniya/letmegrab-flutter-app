@@ -12,6 +12,7 @@ import '../../domain/usecases/update_todo_usecase.dart';
 import '../../presentation/state/dart_task_provider.dart';
 import '../../presentation/state/splash_provider.dart';
 import '../../presentation/state/todo_provider.dart';
+import 'notification_service.dart';
 
 final GetIt getIt = GetIt.instance;
 
@@ -20,6 +21,12 @@ void setupServiceLocator() {
     getIt.registerLazySingleton<FlutterSecureStorage>(
       () => const FlutterSecureStorage(),
     );
+  }
+
+  if (!getIt.isRegistered<NotificationService>()) {
+    final notificationService = NotificationService();
+    notificationService.init();
+    getIt.registerSingleton<NotificationService>(notificationService);
   }
 
   if (!getIt.isRegistered<TodoScreenLocalDataSource>()) {
@@ -38,10 +45,14 @@ void setupServiceLocator() {
     getIt.registerLazySingleton(() => DartNumbersUseCase());
   }
   if (!getIt.isRegistered<GetTodoDataUseCase>()) {
-    getIt.registerLazySingleton(() => GetTodoDataUseCase(getIt<TodoRepository>()));
+    getIt.registerLazySingleton(
+      () => GetTodoDataUseCase(getIt<TodoRepository>()),
+    );
   }
   if (!getIt.isRegistered<SaveTodoDataUseCase>()) {
-    getIt.registerLazySingleton(() => SaveTodoDataUseCase(getIt<TodoRepository>()));
+    getIt.registerLazySingleton(
+      () => SaveTodoDataUseCase(getIt<TodoRepository>()),
+    );
   }
   if (!getIt.isRegistered<UpdateUserTodoUseCase>()) {
     getIt.registerLazySingleton(
@@ -58,9 +69,7 @@ void setupServiceLocator() {
     getIt.registerFactory(() => SplashProvider());
   }
   if (!getIt.isRegistered<DartTaskProvider>()) {
-    getIt.registerFactory(
-      () => DartTaskProvider(getIt<DartNumbersUseCase>()),
-    );
+    getIt.registerFactory(() => DartTaskProvider(getIt<DartNumbersUseCase>()));
   }
 
   if (!getIt.isRegistered<TodoProvider>()) {
@@ -70,6 +79,7 @@ void setupServiceLocator() {
         getIt<SaveTodoDataUseCase>(),
         getIt<UpdateUserTodoUseCase>(),
         getIt<DeleteTodoDataUseCase>(),
+        getIt<NotificationService>(),
       ),
     );
   }

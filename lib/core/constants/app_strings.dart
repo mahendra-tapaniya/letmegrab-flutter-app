@@ -36,4 +36,10 @@ abstract class AppStrings {
   static const String statusTodo = 'TODO';
   static const String statusInProgress = 'In-Progress';
   static const String statusDone = 'Done';
+  static const String notificationTitleStarted = 'TODO Started';
+  static const String notificationTitlePaused = 'TODO Paused';
+  static const String notificationTitleCompleted = 'TODO Completed!';
+  static const String notificationBodyStarted = 'is now In-Progress.';
+  static const String notificationBodyPaused = 'has been paused.';
+  static const String notificationBodyCompleted = 'has been marked as Done!';
 }
